@@ -78,11 +78,12 @@ class CouponController extends Controller
             END
         ", [now()]);
 
+        // Coupons first: featured businesses, then newest active offers.
         $sort = $request->string('sort')->toString();
         match ($sort) {
-            'discount' => $query->orderByDesc('discount_value'),
-            'popular' => $query->orderByDesc('redemptions_count'),
-            default => $query->latest(),
+            'discount' => $query->orderByDesc('discount_value')->orderByDesc('id'),
+            'popular' => $query->orderByDesc('redemptions_count')->orderByDesc('id'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
         };
 
         $perPage = min(48, max(1, (int) $request->integer('per_page', 24)));

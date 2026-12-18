@@ -65,4 +65,4 @@ ENV PORT=3000 \
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "php artisan config:clear || true; php artisan storage:link || true; php artisan migrate --force; if [ \"$SEED_ON_DEPLOY\" = \"true\" ]; then php artisan db:seed --force || true; fi; php artisan config:cache; php artisan route:cache || true; php artisan view:cache || true; exec php artisan serve --host=0.0.0.0 --port=$PORT"]
+CMD ["sh", "-c", "php artisan config:clear || true; php artisan storage:link || true; php artisan migrate --force; php artisan descuentonic:purge-demo --force || true; if [ \"$SEED_ON_DEPLOY\" = \"true\" ]; then php artisan db:seed --force || true; fi; php artisan config:cache; php artisan route:cache || true; php artisan view:cache || true; exec php artisan serve --host=0.0.0.0 --port=$PORT"]

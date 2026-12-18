@@ -7,7 +7,6 @@ use App\Services\RedeemCoupon;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
@@ -43,6 +42,13 @@ class CanjearCupon extends Page
     public ?array $data = [];
 
     public ?string $code = null;
+
+    /**
+     * Centered feedback modal (replaces corner toasts on this page).
+     *
+     * @var array{type: string, title: string, body?: string}|null
+     */
+    public ?array $feedback = null;
 
     public static function getRoutePath(\Filament\Panel $panel): string
     {
@@ -109,6 +115,10 @@ class CanjearCupon extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
+            SchemaView::make('filament.negocio.pages.canjear-feedback')
+                ->viewData(fn (): array => [
+                    'feedback' => $this->feedback,
+                ]),
             SchemaView::make('filament.negocio.pages.canjear-hint')
                 ->viewData(fn (): array => [
                     'preview' => $this->couponPreview(),
@@ -128,11 +138,18 @@ class CanjearCupon extends Page
         ]);
     }
 
+    public function dismissFeedback(): void
+    {
+        $this->feedback = null;
+    }
+
     public function redeem(): void
     {
         $businessId = auth()->user()?->business_id;
 
         abort_unless($businessId, 403);
+
+        $this->feedback = null;
 
         $data = $this->form->getState();
         $source = filled($this->code) ? 'qr' : 'in_store';
@@ -148,11 +165,11 @@ class CanjearCupon extends Page
 
             $coupon = $result['coupon'];
 
-            Notification::make()
-                ->title('Canje registrado')
-                ->body($coupon->code.' · quedan '.$coupon->remainingRedemptions().' de '.$coupon->max_redemptions)
-                ->success()
-                ->send();
+            $this->feedback = [
+                'type' => 'success',
+                'title' => 'Canje registrado',
+                'body' => $coupon->code.' · quedan '.$coupon->remainingRedemptions().' de '.$coupon->max_redemptions,
+            ];
 
             $this->form->fill([
                 'code' => null,
@@ -163,10 +180,11 @@ class CanjearCupon extends Page
         } catch (ValidationException $exception) {
             $message = collect($exception->errors())->flatten()->first() ?: 'No se pudo registrar el canje.';
 
-            Notification::make()
-                ->title($message)
-                ->danger()
-                ->send();
+            $this->feedback = [
+                'type' => 'danger',
+                'title' => $message,
+                'body' => 'Revisá el código y el teléfono e intentá de nuevo.',
+            ];
         }
     }
 

@@ -6,10 +6,10 @@ use App\Models\Business;
 use App\Models\Category;
 use App\Rules\CorporateEmail;
 use App\Support\SiteConfig;
+use Filament\Actions\Action;
 use Filament\Auth\Pages\Register as BaseRegister;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Component;
 use Illuminate\Database\Eloquent\Model;
 use SensitiveParameter;
 
@@ -20,42 +20,69 @@ class RegisterBusiness extends BaseRegister
         return $schema
             ->components([
                 $this->getNameFormComponent()
-                    ->label('Tu nombre'),
+                    ->label('Tu nombre')
+                    ->placeholder('Ej. María López'),
                 TextInput::make('business_name')
                     ->label('Negocio que representás')
+                    ->placeholder('Ej. Burger House')
                     ->required()
                     ->maxLength(255),
                 Select::make('category_id')
                     ->label('Rubro')
+                    ->placeholder('Seleccioná un rubro')
                     ->options(fn () => Category::query()->orderBy('name')->pluck('name', 'id'))
                     ->searchable()
+                    ->searchPrompt('Buscar rubro...')
                     ->required(),
                 Select::make('department')
                     ->label('Departamento')
+                    ->placeholder('Seleccioná un departamento')
                     ->options(fn () => array_combine(SiteConfig::departments(), SiteConfig::departments()))
                     ->required()
-                    ->searchable(),
+                    ->searchable()
+                    ->searchPrompt('Buscar departamento...'),
                 TextInput::make('phone')
                     ->label('Teléfono')
+                    ->placeholder('Ej. 8888-8888')
                     ->tel()
                     ->required()
                     ->maxLength(30),
                 TextInput::make('website')
                     ->label('Sitio web (opcional)')
+                    ->placeholder('https://tu-negocio.com')
                     ->url()
                     ->maxLength(255),
                 $this->getEmailFormComponent()
                     ->label('Correo corporativo')
+                    ->placeholder('vos@tuempresa.com')
                     ->helperText('Debe ser @tuempresa.com. No se aceptan Gmail, Outlook ni Yahoo.')
                     ->rule(new CorporateEmail),
-                $this->getPasswordFormComponent(),
-                $this->getPasswordConfirmationFormComponent(),
+                $this->getPasswordFormComponent()
+                    ->label('Contraseña')
+                    ->placeholder('Mínimo 8 caracteres'),
+                $this->getPasswordConfirmationFormComponent()
+                    ->label('Confirmar contraseña')
+                    ->placeholder('Repetí la contraseña'),
             ]);
     }
 
     public function getHeading(): string|\Illuminate\Contracts\Support\Htmlable|null
     {
         return 'Registra tu negocio';
+    }
+
+    public function getSubheading(): string|\Illuminate\Contracts\Support\Htmlable|null
+    {
+        return new \Illuminate\Support\HtmlString(
+            'o <a href="'.filament()->getLoginUrl().'" class="fi-link text-sm font-semibold text-primary-600">iniciá sesión en tu cuenta</a>',
+        );
+    }
+
+    public function getRegisterFormAction(): Action
+    {
+        return Action::make('register')
+            ->label('Registrarse')
+            ->submit('register');
     }
 
     /**

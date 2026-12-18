@@ -9,6 +9,7 @@ use App\Models\Coupon;
 use App\Models\User;
 use App\Support\BusinessLogo;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -48,11 +49,15 @@ class DatabaseSeeder extends Seeder
             return [$row[0] => $model];
         });
 
-        User::factory()->create([
+        // Avoid User::factory()/fake() — faker is require-dev and missing in production images
+        User::query()->create([
             'name' => 'Administrador',
             'email' => 'admin@descuentonic.com',
+            'email_verified_at' => now(),
+            'password' => Hash::make('password'),
             'role' => 'admin',
             'phone' => '+505 8888 0000',
+            'is_active' => true,
         ]);
 
         $deals = [
@@ -142,9 +147,11 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        User::factory()->create([
+        User::query()->create([
             'name' => $name ?: ('Contacto '.$business->name),
             'email' => $email,
+            'email_verified_at' => now(),
+            'password' => Hash::make('password'),
             'role' => 'merchant',
             'phone' => $business->phone,
             'business_id' => $business->id,

@@ -11,3 +11,16 @@ storage/framework/views/*
 bootstrap/cache/*.php
 database/database.sqlite
 README.md
+tests
+.phpunit.result.cache
+phpunit.xml
+phpunit.xml.dist
+Homestead.json
+Homestead.yaml
+auth.json
+docker-compose*.yml
+.render
+render.yaml
+storage/pail
+public/hot
+public/storage

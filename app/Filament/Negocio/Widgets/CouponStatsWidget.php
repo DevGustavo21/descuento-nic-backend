@@ -2,6 +2,7 @@
 
 namespace App\Filament\Negocio\Widgets;
 
+use App\Filament\Concerns\DisablesWidgetPolling;
 use App\Models\Coupon;
 use App\Models\Redemption;
 use Filament\Support\Icons\Heroicon;
@@ -10,6 +11,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class CouponStatsWidget extends StatsOverviewWidget
 {
+    use DisablesWidgetPolling;
+
     protected static ?int $sort = 2;
 
     protected ?string $heading = 'Resumen de cupones';
@@ -52,11 +55,12 @@ class CouponStatsWidget extends StatsOverviewWidget
 
         $delta = $month - $prevMonth;
 
-        $remaining = Coupon::query()
+        $remaining = (int) Coupon::query()
             ->where('business_id', $businessId)
             ->where('status', 'active')
-            ->get()
-            ->sum(fn (Coupon $coupon) => $coupon->remainingRedemptions());
+            ->whereNull('force_expired_at')
+            ->selectRaw('COALESCE(SUM(GREATEST(max_redemptions - redemptions_count, 0)), 0) as remaining')
+            ->value('remaining');
 
         $expiring = Coupon::query()
             ->where('business_id', $businessId)

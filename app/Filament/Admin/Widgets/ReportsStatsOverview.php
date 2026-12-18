@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Filament\Concerns\DisablesWidgetPolling;
 use App\Models\Business;
 use App\Models\Coupon;
 use App\Models\Redemption;
@@ -12,6 +13,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class ReportsStatsOverview extends StatsOverviewWidget
 {
+    use DisablesWidgetPolling;
+
     protected static bool $isDiscovered = false;
 
     protected ?string $heading = 'Indicadores clave';

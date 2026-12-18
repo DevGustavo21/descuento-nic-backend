@@ -96,7 +96,7 @@ class CanjearCupon extends Page
                     TextInput::make('code')
                         ->label('Código del cupón')
                         ->required()
-                        ->live(onBlur: true)
+                        ->live(debounce: 600)
                         ->autocomplete(false)
                         ->extraInputAttributes(['style' => 'text-transform:uppercase; letter-spacing:0.08em; font-weight:700;'])
                         ->helperText('Escaneá el QR o escribí el código que muestra el cliente.'),

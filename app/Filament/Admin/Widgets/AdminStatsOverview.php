@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Filament\Concerns\DisablesWidgetPolling;
 use App\Models\Business;
 use App\Models\Coupon;
 use App\Models\Redemption;
@@ -11,6 +12,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class AdminStatsOverview extends StatsOverviewWidget
 {
+    use DisablesWidgetPolling;
+
     protected ?string $heading = 'Resumen operativo';
 
     protected function getStats(): array

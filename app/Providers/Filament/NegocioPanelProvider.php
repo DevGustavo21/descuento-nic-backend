@@ -8,7 +8,10 @@ use App\Filament\Negocio\Pages\Dashboard;
 use App\Filament\Negocio\Widgets\BusinessStatusWidget;
 use App\Filament\Negocio\Widgets\CouponStatsWidget;
 use App\Filament\Negocio\Widgets\ExpiringCouponsWidget;
+use App\Filament\Negocio\Widgets\MonthComparisonChart;
 use App\Filament\Negocio\Widgets\RecentRedemptionsWidget;
+use App\Filament\Negocio\Widgets\RedemptionsSourceChart;
+use App\Filament\Negocio\Widgets\RedemptionsTrendChart;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\RegisterBusiness;
 use App\Support\PanelBrand;
@@ -22,7 +25,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -71,9 +73,11 @@ class NegocioPanelProvider extends PanelProvider
             ->widgets([
                 BusinessStatusWidget::class,
                 CouponStatsWidget::class,
+                RedemptionsTrendChart::class,
+                RedemptionsSourceChart::class,
+                MonthComparisonChart::class,
                 ExpiringCouponsWidget::class,
                 RecentRedemptionsWidget::class,
-                AccountWidget::class,
             ])
             ->renderHook(
                 PanelsRenderHook::BODY_START,

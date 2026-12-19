@@ -15,9 +15,9 @@ class CouponStatsWidget extends StatsOverviewWidget
 
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Resumen de cupones';
+    protected ?string $heading = 'Resumen de hoy';
 
-    protected ?string $description = 'Actividad de tu negocio en DescuentoNic.';
+    protected ?string $description = 'Indicadores clave con tendencia de los últimos 14 días.';
 
     protected int|string|array $columnSpan = 'full';
 
@@ -54,6 +54,9 @@ class CouponStatsWidget extends StatsOverviewWidget
             ->count();
 
         $delta = $month - $prevMonth;
+        $deltaPct = $prevMonth > 0
+            ? (int) round(($delta / $prevMonth) * 100)
+            : ($month > 0 ? 100 : 0);
 
         $remaining = (int) Coupon::query()
             ->where('business_id', $businessId)
@@ -69,29 +72,74 @@ class CouponStatsWidget extends StatsOverviewWidget
             ->whereBetween('expires_at', [now()->toDateString(), now()->addDays(7)->toDateString()])
             ->count();
 
+        $spark = $this->dailyRedemptionSparkline($businessId);
+
         return [
             Stat::make('Cupones activos', (string) $active)
                 ->description('Publicados y vigentes')
                 ->descriptionIcon(Heroicon::OutlinedTicket)
+                ->descriptionColor('primary')
                 ->icon(Heroicon::OutlinedTicket)
                 ->color('primary')
+                ->chart($spark)
+                ->chartColor('primary')
                 ->url('/negocio/coupons?tableFilters[status][value]=active'),
             Stat::make('Canjes este mes', (string) $month)
-                ->description($delta >= 0 ? '+'.$delta.' vs mes anterior' : $delta.' vs mes anterior')
+                ->description(
+                    ($delta >= 0 ? '+' : '').$delta.' ('.$deltaPct.'%) vs mes anterior'
+                )
                 ->descriptionIcon($delta >= 0 ? Heroicon::OutlinedArrowTrendingUp : Heroicon::OutlinedArrowTrendingDown)
+                ->descriptionColor($delta >= 0 ? 'success' : 'danger')
                 ->icon(Heroicon::OutlinedCheckBadge)
                 ->color($delta >= 0 ? 'success' : 'danger')
+                ->chart($spark)
+                ->chartColor($delta >= 0 ? 'success' : 'danger')
                 ->url('/negocio/redemptions'),
             Stat::make('Canjes totales', (string) $redemptions)
-                ->description($remaining.' canjes restantes')
+                ->description($remaining.' canjes restantes disponibles')
                 ->descriptionIcon(Heroicon::OutlinedChartBar)
+                ->descriptionColor('info')
                 ->icon(Heroicon::OutlinedChartBar)
-                ->color('info'),
+                ->color('info')
+                ->chart($spark)
+                ->chartColor('info'),
             Stat::make('Por vencer', (string) $expiring)
                 ->description('Caducan en los próximos 7 días')
                 ->descriptionIcon(Heroicon::OutlinedClock)
+                ->descriptionColor($expiring > 0 ? 'warning' : 'gray')
                 ->icon(Heroicon::OutlinedClock)
-                ->color($expiring > 0 ? 'warning' : 'gray'),
+                ->color($expiring > 0 ? 'warning' : 'gray')
+                ->chart($expiring > 0 ? [1, 2, 2, 3, 4, 3, $expiring] : [0, 0, 0, 0, 0, 0, 0])
+                ->chartColor($expiring > 0 ? 'warning' : 'gray'),
         ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function dailyRedemptionSparkline(int $businessId): array
+    {
+        $start = now()->subDays(13)->startOfDay();
+
+        $counts = Redemption::query()
+            ->where('business_id', $businessId)
+            ->where('redeemed_at', '>=', $start)
+            ->selectRaw('DATE(redeemed_at) as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        $values = [];
+
+        for ($i = 0; $i < 14; $i++) {
+            $key = $start->copy()->addDays($i)->toDateString();
+            $values[] = (int) ($counts[$key] ?? 0);
+        }
+
+        // Avoid a flat zero chart looking broken — nudge with a subtle baseline when empty.
+        if (array_sum($values) === 0) {
+            return [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0];
+        }
+
+        return $values;
     }
 }

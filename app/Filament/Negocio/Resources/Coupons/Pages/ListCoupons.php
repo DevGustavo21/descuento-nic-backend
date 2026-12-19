@@ -19,7 +19,7 @@ class ListCoupons extends ListRecords
             CreateAction::make()
                 ->label('Crear cupón')
                 ->icon(Heroicon::OutlinedPlus)
-                ->color('success')
+                ->color('primary')
                 ->visible(fn () => CouponResource::canCreate()),
         ];
     }

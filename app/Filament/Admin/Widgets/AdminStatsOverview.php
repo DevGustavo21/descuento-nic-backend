@@ -14,7 +14,11 @@ class AdminStatsOverview extends StatsOverviewWidget
 {
     use DisablesWidgetPolling;
 
-    protected ?string $heading = 'Resumen operativo';
+    protected static ?int $sort = -1;
+
+    protected ?string $heading = 'Pulso del catálogo';
+
+    protected ?string $description = 'Pendientes, cupones vivos y canjes del día.';
 
     protected function getStats(): array
     {

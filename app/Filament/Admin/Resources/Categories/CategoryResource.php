@@ -24,7 +24,7 @@ class CategoryResource extends Resource
 
     protected static ?string $pluralModelLabel = 'categorías';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Tag;
 
     protected static string|UnitEnum|null $navigationGroup = 'Catálogo';
 
@@ -49,6 +49,7 @@ class CategoryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
             ->defaultSort('sort_order')
             ->columns([
                 TextColumn::make('sort_order')->label('#')->sortable(),

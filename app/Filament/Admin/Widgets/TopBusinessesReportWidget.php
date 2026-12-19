@@ -17,7 +17,7 @@ class TopBusinessesReportWidget extends TableWidget
 
     protected static ?string $heading = 'Top negocios por canjes';
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full', 'xl' => 'full'];
 
     public function table(Table $table): Table
     {

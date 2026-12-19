@@ -31,7 +31,7 @@ class CouponResource extends Resource
 
     protected static ?string $pluralModelLabel = 'cupones';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Ticket;
 
     protected static string|UnitEnum|null $navigationGroup = 'Cupones';
 
@@ -68,6 +68,8 @@ class CouponResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('code')
@@ -76,7 +78,7 @@ class CouponResource extends Resource
                     ->searchable()
                     ->badge()
                     ->color('gray'),
-                TextColumn::make('title')->label('Título')->searchable()->limit(40)->wrap(),
+                TextColumn::make('title')->label('Título')->searchable()->limit(40)->wrap()->weight('bold'),
                 TextColumn::make('discount_value')
                     ->label('Descuento')
                     ->badge()
@@ -162,6 +164,11 @@ class CouponResource extends Resource
     {
         return parent::getEloquentQuery()
             ->where('business_id', auth()->user()?->business_id);
+    }
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isOwner();
     }
 
     public static function canCreate(): bool

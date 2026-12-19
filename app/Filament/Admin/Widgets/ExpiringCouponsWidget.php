@@ -13,7 +13,7 @@ class ExpiringCouponsWidget extends TableWidget
 {
     protected static ?string $heading = 'Cupones por vencer (7 días)';
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full', 'xl' => 'full'];
 
     protected static ?int $sort = 3;
 

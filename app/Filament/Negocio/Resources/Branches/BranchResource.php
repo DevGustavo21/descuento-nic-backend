@@ -30,7 +30,7 @@ class BranchResource extends Resource
 
     protected static ?string $pluralModelLabel = 'sucursales';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::MapPin;
 
     protected static string|UnitEnum|null $navigationGroup = 'Negocio';
 
@@ -61,6 +61,7 @@ class BranchResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
             ->columns([
                 TextColumn::make('name')->label('Nombre')->searchable(),
                 TextColumn::make('department')->label('Depto.')->badge()->color('gray'),
@@ -72,7 +73,7 @@ class BranchResource extends Resource
                 CreateAction::make()
                     ->label('Nueva sucursal')
                     ->icon(Heroicon::OutlinedPlus)
-                    ->color('success')
+                    ->color('primary')
                     ->mutateFormDataUsing(function (array $data): array {
                         $data['business_id'] = auth()->user()?->business_id;
 
@@ -106,7 +107,7 @@ class BranchResource extends Resource
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->business_id;
+        return (bool) auth()->user()?->isOwner() && (bool) auth()->user()?->business_id;
     }
 
     public static function getPages(): array

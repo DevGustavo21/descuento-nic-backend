@@ -61,7 +61,7 @@ trait ConfiguresCouponForm
                     ->label('Código')
                     ->disabled()
                     ->dehydrated(false)
-                    ->helperText('La plataforma genera el código al guardar.'),
+                    ->hiddenOn('create'),
                 Textarea::make('terms')
                     ->label('Condiciones')
                     ->rows(3)

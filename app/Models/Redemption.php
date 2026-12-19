@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Redemption extends Model
 {
     protected $fillable = [
-        'coupon_id', 'business_id', 'source', 'notes', 'customer_phone', 'redeemed_at',
+        'coupon_id', 'business_id', 'redeemed_by', 'source', 'notes', 'customer_phone', 'redeemed_at',
     ];
 
     protected function casts(): array
@@ -26,5 +26,10 @@ class Redemption extends Model
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    public function redeemer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'redeemed_by');
     }
 }

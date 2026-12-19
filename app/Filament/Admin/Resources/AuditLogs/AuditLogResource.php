@@ -21,7 +21,7 @@ class AuditLogResource extends Resource
 
     protected static ?string $pluralModelLabel = 'auditoría';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::ShieldCheck;
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistema';
 
@@ -35,6 +35,8 @@ class AuditLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')->label('Cuándo')->dateTime('d M Y H:i')->sortable(),

@@ -20,7 +20,7 @@ use UnitEnum;
 
 class CanjearCupon extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQrCode;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::QrCode;
 
     protected static string|UnitEnum|null $navigationGroup = 'Cupones';
 
@@ -35,6 +35,13 @@ class CanjearCupon extends Page
     protected ?string $heading = 'Canjear cupón';
 
     protected ?string $subheading = 'Escaneá el QR del cliente o escribí el código, y pedí su teléfono.';
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected array $extraBodyAttributes = [
+        'class' => 'dn-canje-page',
+    ];
 
     /**
      * @var array<string, mixed>|null
@@ -89,27 +96,40 @@ class CanjearCupon extends Page
 
     public function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make('Datos del canje')
-                ->description('El cliente muestra el código o el QR. Vos pedís el teléfono para que no canjee dos veces.')
-                ->schema([
-                    TextInput::make('code')
-                        ->label('Código del cupón')
-                        ->required()
-                        ->live(debounce: 600)
-                        ->autocomplete(false)
-                        ->extraInputAttributes(['style' => 'text-transform:uppercase; letter-spacing:0.08em; font-weight:700;'])
-                        ->helperText('Escaneá el QR o escribí el código que muestra el cliente.'),
-                    TextInput::make('customer_phone')
-                        ->label('Teléfono del cliente')
-                        ->tel()
-                        ->required()
-                        ->helperText('Obligatorio. Cada número solo puede canjear este cupón una vez.'),
-                    TextInput::make('notes')
-                        ->label('Nota (opcional)')
-                        ->maxLength(120),
-                ]),
-        ]);
+        return $schema
+            ->columns(2)
+            ->components([
+                Section::make('Datos del canje')
+                    ->description('Código + teléfono del cliente. La nota es opcional.')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('code')
+                            ->label('Código del cupón')
+                            ->required()
+                            ->live(debounce: 600)
+                            ->autocomplete(false)
+                            ->placeholder('Ej. BURGER30')
+                            ->extraInputAttributes([
+                                'style' => 'text-transform:uppercase; letter-spacing:0.08em; font-weight:700;',
+                                'class' => 'dn-canje-code',
+                            ])
+                            ->helperText('Escaneá el QR o escribí el código.')
+                            ->columnSpan(1),
+                        TextInput::make('customer_phone')
+                            ->label('Teléfono del cliente')
+                            ->tel()
+                            ->required()
+                            ->placeholder('8888 0000')
+                            ->helperText('Un canje por número y cupón.')
+                            ->columnSpan(1),
+                        TextInput::make('notes')
+                            ->label('Nota (opcional)')
+                            ->placeholder('Ej. mesa 4, promo caja')
+                            ->maxLength(120)
+                            ->columnSpanFull(),
+                    ]),
+            ]);
     }
 
     public function content(Schema $schema): Schema
@@ -126,14 +146,31 @@ class CanjearCupon extends Page
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
                 ->livewireSubmitHandler('redeem')
+                ->extraAttributes(['class' => 'dn-canje-form'])
                 ->footer([
                     Actions::make([
+                        Action::make('clear')
+                            ->label('Limpiar')
+                            ->color('gray')
+                            ->outlined()
+                            ->action(function (): void {
+                                $this->form->fill([
+                                    'code' => null,
+                                    'customer_phone' => null,
+                                    'notes' => null,
+                                ]);
+                                $this->code = null;
+                                $this->feedback = null;
+                            }),
                         Action::make('redeem')
                             ->label('Registrar canje')
-                            ->icon(Heroicon::OutlinedCheck)
-                            ->color('success')
+                            ->icon(Heroicon::OutlinedCheckCircle)
+                            ->color('primary')
+                            ->keyBindings(['mod+enter'])
                             ->submit('redeem'),
-                    ]),
+                    ])
+                        ->alignment(\Filament\Support\Enums\Alignment::End)
+                        ->extraAttributes(['class' => 'dn-canje-actions']),
                 ]),
         ]);
     }
@@ -161,6 +198,7 @@ class CanjearCupon extends Page
                 $data['customer_phone'],
                 $source,
                 $data['notes'] ?? null,
+                auth()->id(),
             );
 
             $coupon = $result['coupon'];

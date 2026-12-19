@@ -22,7 +22,7 @@ use UnitEnum;
 
 class SiteSettings extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Cog6Tooth;
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistema';
 

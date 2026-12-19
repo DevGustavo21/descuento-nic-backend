@@ -14,7 +14,7 @@ class PendingBusinessesWidget extends TableWidget
 {
     protected static ?string $heading = 'Cola de aprobación';
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full', 'xl' => 'full'];
 
     protected static ?int $sort = 2;
 

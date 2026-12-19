@@ -32,7 +32,30 @@ class Business extends Model
             if (blank($business->slug)) {
                 $business->slug = Str::slug($business->name).'-'.Str::lower(Str::random(4));
             }
+
+            if (blank($business->team_code)) {
+                $business->team_code = static::generateTeamCode();
+            }
         });
+    }
+
+    public static function generateTeamCode(): string
+    {
+        do {
+            $code = Str::upper(Str::random(6));
+        } while (static::query()->where('team_code', $code)->exists());
+
+        return $code;
+    }
+
+    public function collaborators(): HasMany
+    {
+        return $this->hasMany(User::class)->where('role', User::ROLE_COLLABORATOR);
+    }
+
+    public function teamAccessUrl(): string
+    {
+        return route('caja.show', ['code' => $this->team_code]);
     }
 
     public function category(): BelongsTo

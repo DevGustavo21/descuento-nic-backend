@@ -34,7 +34,7 @@ class BannerResource extends Resource
 
     protected static ?string $pluralModelLabel = 'banners';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Photo;
 
     protected static string|UnitEnum|null $navigationGroup = 'Catálogo';
 
@@ -87,6 +87,7 @@ class BannerResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
             ->defaultSort('sort_order')
             ->columns([
                 ImageColumn::make('image_path')

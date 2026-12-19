@@ -18,10 +18,7 @@ class RedemptionsTrendChart extends ChartWidget
 
     protected ?string $maxHeight = '260px';
 
-    protected int|string|array $columnSpan = [
-        'md' => 2,
-        'xl' => 2,
-    ];
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full', 'xl' => 'full'];
 
     protected function getType(): string
     {
@@ -64,13 +61,16 @@ class RedemptionsTrendChart extends ChartWidget
                 [
                     'label' => 'Canjes',
                     'data' => $values,
-                    'borderColor' => '#E11D48',
-                    'backgroundColor' => 'rgba(225, 29, 72, 0.12)',
-                    'fill' => true,
-                    'tension' => 0.35,
-                    'pointRadius' => 3,
-                    'pointBackgroundColor' => '#E11D48',
-                    'borderWidth' => 2.5,
+                    'borderColor' => '#BE123C',
+                    'backgroundColor' => 'rgba(225, 29, 72, 0.16)',
+                    'fill' => 'origin',
+                    'tension' => 0.4,
+                    'pointRadius' => 4,
+                    'pointHoverRadius' => 6,
+                    'pointBackgroundColor' => '#FFFFFF',
+                    'pointBorderColor' => '#BE123C',
+                    'pointBorderWidth' => 2.5,
+                    'borderWidth' => 3,
                 ],
             ],
             'labels' => $labels,
@@ -84,19 +84,47 @@ class RedemptionsTrendChart extends ChartWidget
                 'legend' => [
                     'display' => false,
                 ],
+                'tooltip' => [
+                    'backgroundColor' => '#111827',
+                    'titleColor' => '#F9FAFB',
+                    'bodyColor' => '#F9FAFB',
+                    'padding' => 10,
+                    'cornerRadius' => 10,
+                    'displayColors' => false,
+                ],
             ],
             'scales' => [
                 'y' => [
                     'beginAtZero' => true,
                     'ticks' => [
                         'precision' => 0,
+                        'color' => '#4B5563',
+                        'font' => [
+                            'weight' => '600',
+                            'size' => 11,
+                        ],
                     ],
                     'grid' => [
-                        'color' => 'rgba(148, 163, 184, 0.25)',
+                        'color' => 'rgba(107, 114, 128, 0.18)',
+                        'drawBorder' => false,
+                    ],
+                    'border' => [
+                        'display' => false,
                     ],
                 ],
                 'x' => [
+                    'ticks' => [
+                        'color' => '#374151',
+                        'font' => [
+                            'weight' => '650',
+                            'size' => 11,
+                        ],
+                        'maxRotation' => 0,
+                    ],
                     'grid' => [
+                        'display' => false,
+                    ],
+                    'border' => [
                         'display' => false,
                     ],
                 ],

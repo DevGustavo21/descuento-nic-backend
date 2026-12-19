@@ -16,16 +16,19 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View as SchemaView;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class BusinessProfile extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::BuildingStorefront;
 
     protected static string|UnitEnum|null $navigationGroup = 'Negocio';
 
@@ -46,7 +49,7 @@ class BusinessProfile extends Page
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->business_id;
+        return (bool) auth()->user()?->isOwner() && (bool) auth()->user()?->business_id;
     }
 
     public function mount(): void
@@ -78,61 +81,69 @@ class BusinessProfile extends Page
         $departments = SiteConfig::departments();
         $business = $this->business();
 
-        return $schema->components([
-            Section::make('Identidad')
-                ->schema([
-                    SchemaView::make('filament.forms.business-logo-preview')
-                        ->viewData(fn (): array => [
-                            'url' => $business?->logoUrl(),
-                            'name' => $business?->name ?? 'Tu negocio',
-                            'status' => $business?->status,
-                        ]),
-                    FileUpload::make('logo_path')
-                        ->label('Cambiar logo')
-                        ->image()
-                        ->disk('public')
-                        ->directory('logos')
-                        ->visibility('public')
-                        ->imageEditor()
-                        ->imageEditorAspectRatios(['1:1'])
-                        ->imageResizeMode('cover')
-                        ->imageCropAspectRatio('1:1')
-                        ->imageResizeTargetWidth('400')
-                        ->imageResizeTargetHeight('400')
-                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->getUploadedFileNameForStorageUsing(function ($file): string {
-                            return \Illuminate\Support\Str::ulid().'.'.StoredUpload::extensionFor($file);
-                        })
-                        ->helperText('Subí una imagen solo si querés reemplazar el logo. Ideal 400×400 px.'),
-                    TextInput::make('name')
-                        ->label('Nombre del negocio')
-                        ->required()
-                        ->maxLength(120),
-                    Textarea::make('description')
-                        ->label('Descripción')
-                        ->rows(3)
+        return $schema
+            ->columns(['default' => 1, 'xl' => 2])
+            ->components([
+                Section::make('Identidad')
+                    ->columns(['default' => 1, 'md' => 3])
+                    ->schema([
+                        Group::make([
+                            SchemaView::make('filament.forms.business-logo-preview')
+                                ->viewData(fn (): array => [
+                                    'url' => $business?->logoUrl(),
+                                    'name' => $business?->name ?? 'Tu negocio',
+                                    'status' => $business?->status,
+                                ]),
+                            FileUpload::make('logo_path')
+                                ->label('Cambiar logo')
+                                ->image()
+                                ->disk('public')
+                                ->directory('logos')
+                                ->visibility('public')
+                                ->imageEditor()
+                                ->imageEditorAspectRatios(['1:1'])
+                                ->imageResizeMode('cover')
+                                ->imageCropAspectRatio('1:1')
+                                ->imageResizeTargetWidth('400')
+                                ->imageResizeTargetHeight('400')
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                ->getUploadedFileNameForStorageUsing(function ($file): string {
+                                    return Str::ulid().'.'.StoredUpload::extensionFor($file);
+                                })
+                                ->helperText('Ideal 400×400 px · JPG, PNG o WebP.'),
+                        ])->columnSpan(['default' => 1, 'md' => 1]),
+                        Grid::make(1)
+                            ->columnSpan(['default' => 1, 'md' => 2])
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label('Nombre del negocio')
+                                    ->required()
+                                    ->maxLength(120),
+                                Textarea::make('description')
+                                    ->label('Descripción')
+                                    ->rows(4),
+                            ]),
+                    ]),
+                Section::make('Contacto y ubicación')
+                    ->schema([
+                        TextInput::make('phone')->label('Teléfono')->tel(),
+                        TextInput::make('website')->label('Sitio web')->url(),
+                        Select::make('department')
+                            ->label('Departamento')
+                            ->options(array_combine($departments, $departments))
+                            ->required()
+                            ->searchable(),
+                        TextInput::make('city')->label('Ciudad'),
+                        TextInput::make('address')->label('Dirección')->columnSpanFull(),
+                        Select::make('category_id')
+                            ->label('Categoría')
+                            ->relationship('category', 'name')
+                            ->searchable()
+                            ->preload()
                         ->columnSpanFull(),
                 ])
-                ->columns(2),
-            Section::make('Contacto y ubicación')
-                ->schema([
-                    TextInput::make('phone')->label('Teléfono')->tel(),
-                    TextInput::make('website')->label('Sitio web')->url(),
-                    Select::make('department')
-                        ->label('Departamento')
-                        ->options(array_combine($departments, $departments))
-                        ->required()
-                        ->searchable(),
-                    TextInput::make('city')->label('Ciudad'),
-                    TextInput::make('address')->label('Dirección')->columnSpanFull(),
-                    Select::make('category_id')
-                        ->label('Categoría')
-                        ->relationship('category', 'name')
-                        ->searchable()
-                        ->preload(),
-                ])
-                ->columns(2),
-        ]);
+                ->columns(['default' => 1, 'md' => 2]),
+            ]);
     }
 
     public function save(): void
@@ -181,11 +192,12 @@ class BusinessProfile extends Page
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
                 ->livewireSubmitHandler('save')
+                ->extraAttributes(['class' => 'dn-form-wide'])
                 ->footer([
                     Actions::make([
                         Action::make('save')
                             ->label('Guardar cambios')
-                            ->color('success')
+                            ->color('primary')
                             ->submit('save'),
                     ]),
                 ]),

@@ -2,24 +2,25 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Pages\Dashboard;
 use App\Filament\Admin\Pages\Reports;
 use App\Filament\Admin\Pages\SiteSettings;
 use App\Filament\Admin\Widgets\AdminStatsOverview;
 use App\Filament\Admin\Widgets\ExpiringCouponsWidget;
 use App\Filament\Admin\Widgets\PendingBusinessesWidget;
+use App\Filament\Admin\Widgets\WelcomeWidget;
+use App\Filament\Concerns\ConfiguresBrandPanel;
 use App\Filament\Pages\Auth\EditProfile;
+use App\Filament\Pages\Auth\Login;
 use App\Support\PanelBrand;
-use Filament\FontProviders\GoogleFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -29,33 +30,24 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    use ConfiguresBrandPanel;
+
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        $panel = $panel
             ->default()
             ->id('admin')
             ->path('admin')
             ->brandName('DescuentoNic')
             ->brandLogo(PanelBrand::logoHtml('Admin'))
-            ->brandLogoHeight('2.25rem')
-            ->favicon(asset('favicon.ico'))
-            ->login()
+            ->brandLogoHeight('2.4rem')
+            ->login(Login::class)
             ->profile(EditProfile::class, isSimple: false)
-            ->darkMode(false)
-            ->font('Plus Jakarta Sans', provider: GoogleFontProvider::class)
-            ->colors([
-                'primary' => Color::hex('#E11D48'),
-                'danger' => Color::Rose,
-                'warning' => Color::Amber,
-                'success' => Color::Teal,
-                'info' => Color::Sky,
-                'gray' => Color::Slate,
-            ])
             ->navigationGroups([
-                NavigationGroup::make('Moderación')->collapsible(false),
-                NavigationGroup::make('Catálogo'),
-                NavigationGroup::make('Operación'),
-                NavigationGroup::make('Sistema'),
+                NavigationGroup::make('Moderación')->icon(Heroicon::OutlinedShieldCheck)->collapsible(false),
+                NavigationGroup::make('Catálogo')->icon(Heroicon::OutlinedRectangleStack),
+                NavigationGroup::make('Operación')->icon(Heroicon::OutlinedChartBar),
+                NavigationGroup::make('Sistema')->icon(Heroicon::OutlinedCog6Tooth),
             ])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
@@ -66,10 +58,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->widgets([
+                WelcomeWidget::class,
                 AdminStatsOverview::class,
                 PendingBusinessesWidget::class,
                 ExpiringCouponsWidget::class,
-                AccountWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -85,5 +77,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+
+        return $this->applyBrandChrome($panel);
     }
 }

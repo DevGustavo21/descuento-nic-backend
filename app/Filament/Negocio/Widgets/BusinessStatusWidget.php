@@ -11,13 +11,38 @@ class BusinessStatusWidget extends Widget
 {
     protected string $view = 'filament.negocio.widgets.business-status';
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full', 'xl' => 'full'];
 
     protected static ?int $sort = 1;
 
     public function getBusiness(): ?Business
     {
         return auth()->user()?->business;
+    }
+
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+        $business = $user?->business;
+
+        if (! $business) {
+            return true;
+        }
+
+        if ($business->status !== 'approved') {
+            return true;
+        }
+
+        // Approved: show once, then disappear on next reload.
+        $key = 'negocio.approved_banner_seen.'.$user->id.'.'.$business->id;
+
+        if (session()->get($key) === true) {
+            return false;
+        }
+
+        session()->put($key, true);
+
+        return true;
     }
 
     /**

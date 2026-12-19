@@ -19,7 +19,7 @@ class CouponStatsWidget extends StatsOverviewWidget
 
     protected ?string $description = 'Indicadores clave con tendencia de los últimos 14 días.';
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'md' => 'full', 'lg' => 'full', 'xl' => 'full'];
 
     protected function getStats(): array
     {
@@ -62,7 +62,7 @@ class CouponStatsWidget extends StatsOverviewWidget
             ->where('business_id', $businessId)
             ->where('status', 'active')
             ->whereNull('force_expired_at')
-            ->selectRaw('COALESCE(SUM(GREATEST(max_redemptions - redemptions_count, 0)), 0) as remaining')
+            ->selectRaw('COALESCE(SUM(CASE WHEN max_redemptions > redemptions_count THEN max_redemptions - redemptions_count ELSE 0 END), 0) as remaining')
             ->value('remaining');
 
         $expiring = Coupon::query()

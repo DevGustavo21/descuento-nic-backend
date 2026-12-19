@@ -44,7 +44,7 @@ class BusinessResource extends Resource
 
     protected static ?string $pluralModelLabel = 'negocios';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::BuildingStorefront;
 
     protected static string|UnitEnum|null $navigationGroup = 'Moderación';
 
@@ -140,6 +140,8 @@ class BusinessResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['category']))
             ->columns([
@@ -148,7 +150,7 @@ class BusinessResource extends Resource
                     ->circular()
                     ->defaultImageUrl(fn (Business $record) => $record->logoUrl())
                     ->getStateUsing(fn (Business $record) => $record->logo_path ?: $record->logoUrl()),
-                TextColumn::make('name')->label('Negocio')->searchable()->sortable(),
+                TextColumn::make('name')->label('Negocio')->searchable()->sortable()->weight('bold'),
                 TextColumn::make('department')->label('Depto.')->sortable()->toggleable(),
                 TextColumn::make('category.name')->label('Categoría')->toggleable(),
                 TextColumn::make('email_domain')->label('Dominio')->toggleable(isToggledHiddenByDefault: true),

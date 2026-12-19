@@ -27,7 +27,8 @@ class EditBusiness extends EditRecord
             Action::make('saveHeader')
                 ->label('Guardar')
                 ->icon(Heroicon::OutlinedCheck)
-                ->color('success')
+                ->color('primary')
+                ->extraAttributes(['class' => 'dn-btn-save'])
                 ->keyBindings(['mod+s'])
                 ->action('save'),
             Action::make('approve')
@@ -90,7 +91,7 @@ class EditBusiness extends EditRecord
         return parent::getSaveFormAction()
             ->label('Guardar')
             ->icon(Heroicon::OutlinedCheck)
-            ->color('success');
+            ->color('primary');
     }
 
     protected function getCancelFormAction(): Action

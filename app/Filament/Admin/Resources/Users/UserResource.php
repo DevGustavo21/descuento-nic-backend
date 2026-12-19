@@ -37,7 +37,7 @@ class UserResource extends Resource
 
     protected static ?string $pluralModelLabel = 'usuarios';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Users;
 
     protected static string|UnitEnum|null $navigationGroup = 'Operación';
 
@@ -96,6 +96,8 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('created_at', 'desc')
             ->columns([
                 ImageColumn::make('avatar_path')

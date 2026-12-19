@@ -23,7 +23,7 @@ class CouponResource extends Resource
 
     protected static ?string $pluralModelLabel = 'cupones';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::Ticket;
 
     protected static string|UnitEnum|null $navigationGroup = 'Catálogo';
 

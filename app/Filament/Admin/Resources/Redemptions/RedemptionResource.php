@@ -24,7 +24,7 @@ class RedemptionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'canjes';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::ClipboardDocumentCheck;
 
     protected static string|UnitEnum|null $navigationGroup = 'Operación';
 
@@ -38,10 +38,12 @@ class RedemptionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('redeemed_at', 'desc')
             ->columns([
                 TextColumn::make('redeemed_at')->label('Fecha')->dateTime('d M Y H:i')->sortable(),
-                TextColumn::make('coupon.code')->label('Cupón')->searchable()->copyable(),
+                TextColumn::make('coupon.code')->label('Cupón')->searchable()->copyable()->badge()->color('primary'),
                 TextColumn::make('coupon.title')->label('Oferta')->limit(36)->toggleable(),
                 TextColumn::make('business.name')->label('Negocio')->searchable()->sortable(),
                 TextColumn::make('customer_phone')

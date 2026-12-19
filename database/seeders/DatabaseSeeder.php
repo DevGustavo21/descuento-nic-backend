@@ -8,8 +8,8 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Only seed reference data needed for registration/filters.
-     * Never invent demo businesses or coupons.
+     * Reference data for registration/filters.
+     * Demo merchants: php artisan db:seed --class=DemoNegocioSeeder (local only).
      */
     public function run(): void
     {

@@ -20,6 +20,7 @@ class RedeemCoupon
         string $customerPhone,
         string $source = 'in_store',
         ?string $notes = null,
+        ?int $redeemedBy = null,
     ): array {
         $normalized = strtoupper(preg_replace('/\s+/', '', $code) ?? '');
 
@@ -40,13 +41,13 @@ class RedeemCoupon
             ]);
         }
 
-        return $this->handle($coupon, $customerPhone, $source, $notes);
+        return $this->handle($coupon, $customerPhone, $source, $notes, $redeemedBy);
     }
 
     /**
      * @return array{redemption: Redemption, coupon: Coupon}
      */
-    public function handle(Coupon $coupon, string $customerPhone, string $source = 'in_store', ?string $notes = null): array
+    public function handle(Coupon $coupon, string $customerPhone, string $source = 'in_store', ?string $notes = null, ?int $redeemedBy = null): array
     {
         $phone = Phone::normalize($customerPhone);
 
@@ -86,7 +87,7 @@ class RedeemCoupon
         }
 
         try {
-            return DB::transaction(function () use ($coupon, $phone, $source, $notes) {
+            return DB::transaction(function () use ($coupon, $phone, $source, $notes, $redeemedBy) {
                 $locked = Coupon::query()->whereKey($coupon->id)->lockForUpdate()->firstOrFail();
 
                 if ($locked->remainingRedemptions() <= 0) {
@@ -98,6 +99,7 @@ class RedeemCoupon
                 $redemption = Redemption::query()->create([
                     'coupon_id' => $locked->id,
                     'business_id' => $locked->business_id,
+                    'redeemed_by' => $redeemedBy,
                     'source' => $source,
                     'notes' => $notes,
                     'customer_phone' => $phone,

@@ -18,7 +18,8 @@ class EditCoupon extends EditRecord
             Action::make('saveHeader')
                 ->label('Guardar')
                 ->icon(Heroicon::OutlinedCheck)
-                ->color('success')
+                ->color('primary')
+                ->extraAttributes(['class' => 'dn-btn-save'])
                 ->action('save'),
             DeleteAction::make()
                 ->label('Borrar')
@@ -31,7 +32,7 @@ class EditCoupon extends EditRecord
         return parent::getSaveFormAction()
             ->label('Guardar')
             ->icon(Heroicon::OutlinedCheck)
-            ->color('success');
+            ->color('primary');
     }
 
     protected function getCancelFormAction(): Action

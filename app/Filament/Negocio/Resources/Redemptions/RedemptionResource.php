@@ -24,7 +24,7 @@ class RedemptionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'canjes';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::ClipboardDocumentCheck;
 
     protected static string|UnitEnum|null $navigationGroup = 'Cupones';
 
@@ -38,6 +38,8 @@ class RedemptionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('redeemed_at', 'desc')
             ->columns([
                 TextColumn::make('redeemed_at')
@@ -69,6 +71,15 @@ class RedemptionResource extends Resource
                         default => $state,
                     })
                     ->color('success'),
+                TextColumn::make('redeemer.name')
+                    ->label('Atendió')
+                    ->placeholder('—')
+                    ->description(fn (Redemption $record): ?string => match ($record->redeemer?->role) {
+                        'collaborator' => 'Colaborador',
+                        'merchant' => 'Dueño',
+                        default => null,
+                    })
+                    ->toggleable(),
                 TextColumn::make('notes')
                     ->label('Notas')
                     ->placeholder('—')
@@ -85,6 +96,13 @@ class RedemptionResource extends Resource
                     )
                     ->searchable()
                     ->preload(),
+                SelectFilter::make('redeemed_by')
+                    ->label('Atendió')
+                    ->relationship(
+                        'redeemer',
+                        'name',
+                        fn (Builder $query) => $query->where('business_id', auth()->user()?->business_id),
+                    ),
                 Filter::make('redeemed_at')
                     ->form([
                         DatePicker::make('from')->label('Desde')->native(false),
@@ -104,7 +122,13 @@ class RedemptionResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with('redeemer')
             ->where('business_id', auth()->user()?->business_id);
+    }
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isOwner();
     }
 
     public static function canCreate(): bool

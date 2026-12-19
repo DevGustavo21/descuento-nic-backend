@@ -34,7 +34,7 @@ class CreateCoupon extends CreateRecord
         return parent::getCreateFormAction()
             ->label('Publicar cupón')
             ->icon(Heroicon::OutlinedCheck)
-            ->color('success');
+            ->color('primary');
     }
 
     protected function getCreateAnotherFormAction(): Action

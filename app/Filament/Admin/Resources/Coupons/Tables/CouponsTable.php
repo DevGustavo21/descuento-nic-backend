@@ -20,13 +20,17 @@ class CouponsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->striped()
+            ->persistFiltersInSession()
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('code')->label('Código')->searchable()->copyable()->sortable(),
-                TextColumn::make('title')->label('Título')->searchable()->limit(40),
+                TextColumn::make('code')->label('Código')->searchable()->copyable()->sortable()->badge()->color('gray'),
+                TextColumn::make('title')->label('Título')->searchable()->limit(40)->weight('bold'),
                 TextColumn::make('business.name')->label('Negocio')->searchable()->sortable(),
                 TextColumn::make('discount_value')
                     ->label('Descuento')
+                    ->badge()
+                    ->color('primary')
                     ->formatStateUsing(fn ($state, Coupon $record) => $record->discountLabel()),
                 TextColumn::make('expires_at')
                     ->label('Vence')

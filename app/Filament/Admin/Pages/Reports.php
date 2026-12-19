@@ -17,7 +17,7 @@ use UnitEnum;
 
 class Reports extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::ChartBar;
 
     protected static string|UnitEnum|null $navigationGroup = 'Operación';
 

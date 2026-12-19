@@ -12,12 +12,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'phone', 'avatar_path', 'password', 'role', 'business_id', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'phone', 'avatar_path', 'password', 'role', 'business_id', 'is_active', 'last_login_at'])]
+#[Hidden(['password', 'remember_token', 'pin_hash'])]
 class User extends Authenticatable implements FilamentUser, HasAvatar, HasName, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -29,12 +31,42 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName, 
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    public const ROLE_OWNER = 'merchant';
+
+    public const ROLE_COLLABORATOR = 'collaborator';
+
+    public function isOwner(): bool
+    {
+        return $this->role === self::ROLE_OWNER;
+    }
+
+    public function isCollaborator(): bool
+    {
+        return $this->role === self::ROLE_COLLABORATOR;
+    }
+
+    public function setPin(string $pin): void
+    {
+        $this->forceFill(['pin_hash' => Hash::make($pin)])->save();
+    }
+
+    public function pinMatches(string $pin): bool
+    {
+        return filled($this->pin_hash) && Hash::check($pin, $this->pin_hash);
     }
 
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    public function redemptions(): HasMany
+    {
+        return $this->hasMany(Redemption::class, 'redeemed_by');
     }
 
     public function isAdmin(): bool
@@ -63,7 +95,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName, 
         }
 
         if ($panel->getId() === 'negocio') {
-            return $this->role === 'merchant';
+            if ($this->isCollaborator()) {
+                return $this->business?->isApproved() ?? false;
+            }
+
+            return $this->isOwner();
         }
 
         return false;
@@ -74,6 +110,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName, 
         return $this->name;
     }
 
+    /**
+     * Personal profile photo only — the business logo is a separate, public asset.
+     */
     public function getFilamentAvatarUrl(): ?string
     {
         if (! $this->avatar_path) {

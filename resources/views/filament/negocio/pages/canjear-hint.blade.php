@@ -1,18 +1,36 @@
-<div class="mb-6 space-y-4">
-    <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-slate-700">
-        <p class="font-semibold text-rose-800">Cómo canjear</p>
-        <ol class="mt-2 list-decimal space-y-1 pl-4">
-            <li>El cliente abre el cupón y muestra el <strong>código</strong> o el <strong>QR</strong>.</li>
-            <li>Escaneá el QR con este teléfono (o escribí el código).</li>
-            <li>Pedí el <strong>teléfono del cliente</strong> y registrá el canje.</li>
-        </ol>
+<div class="dn-canje-top">
+    <div class="dn-canje-steps" role="list">
+        <div class="dn-canje-step" role="listitem">
+            <span>1</span>
+            <div>
+                <strong>Mostrar</strong>
+                <em>Código o QR del cliente</em>
+            </div>
+        </div>
+        <div class="dn-canje-step" role="listitem">
+            <span>2</span>
+            <div>
+                <strong>Capturar</strong>
+                <em>Escaneá o escribí el código</em>
+            </div>
+        </div>
+        <div class="dn-canje-step" role="listitem">
+            <span>3</span>
+            <div>
+                <strong>Confirmar</strong>
+                <em>Teléfono y registrar canje</em>
+            </div>
+        </div>
     </div>
 
     @if ($preview)
-        <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Cupón detectado</p>
-            <p class="mt-1 font-semibold text-slate-900">{{ $preview['title'] }}</p>
-            <p class="text-slate-600">{{ $preview['discount'] }} · quedan {{ $preview['remaining'] }} de {{ $preview['max'] }}</p>
+        <div class="dn-canje-preview">
+            <div>
+                <p class="dn-canje-preview-kicker">Cupón detectado</p>
+                <p class="dn-canje-preview-title">{{ $preview['title'] }}</p>
+                <p class="dn-canje-preview-meta">{{ $preview['discount'] }} · quedan {{ $preview['remaining'] }} de {{ $preview['max'] }}</p>
+            </div>
+            <span class="dn-canje-preview-pill">Listo</span>
         </div>
     @endif
 </div>
